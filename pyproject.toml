@@ -1,0 +1,40 @@
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crystal-structure-tokenizer"
+version = "0.1.0"
+description = "A symmetry-aware, near-lossless tokenizer for periodic crystal structures (SG/Wyckoff/coords)."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+  { name="Anoop K Chandran" }
+]
+license = { text = "MIT" }
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.23",
+    "pymatgen>=2024.2.8",
+    "spglib>=2.0.2",
+    "click>=8.1",
+    "PyYAML>=6.0",
+]
+
+[project.scripts]
+cst = "crystal_structure_tokenizer.cli:main"
+
+[dependency-groups]
+dev = [
+    "black>=25.9.0",
+    "pytest>=8.4.2",
+]
