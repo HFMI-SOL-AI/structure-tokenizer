@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [project.scripts]
-cst = "structure_tokenizer.cli:main"
+stcli = "structure_tokenizer.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

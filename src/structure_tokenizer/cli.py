@@ -7,7 +7,7 @@ from .tokenizer import encode_to_dict, decode_from_dict
 
 @click.group()
 def main():
-    """CST — crystal-structure-tokenizer CLI."""
+    """stcli — structure-tokenizer CLI."""
     pass
 
 

@@ -1,7 +1,7 @@
 
-# crystal-structure-tokenizer (CST)
+# structure-tokenizer
 
-**CST** is a linearized hierarchical tokenizer for crystal structures—symmetry-aware, near-lossless, and grammar-constrained—designed for next-token models and VAEs
+**`structure_tokenizer`** is a linearized hierarchical tokenizer for crystal structures—symmetry-aware, near-lossless, and grammar-constrained—designed for next-token models and VAEs
 
 It encodes a structure into a deterministic sequence of tokens and decodes it back
 (via asymmetric unit + space‑group expansion). Designed for ML/LLM pipelines and
@@ -24,8 +24,8 @@ pip install -e .
 ## Quickstart
 ```bash
 # Encode CIF → tokens (JSON)
-cst encode examples/data/Si.cif -o si_tokens.json
+stcli encode examples/data/Si.cif -o si_tokens.json
 
 # Decode tokens → CIF (asymmetric unit + full conventional cell)
-cst decode si_tokens.json --out-au si_au.cif --out-full si_full.cif
+stcli decode si_tokens.json --out-au si_au.cif --out-full si_full.cif
 ```
