@@ -33,8 +33,14 @@ dependencies = [
 [project.scripts]
 cst = "crystal_structure_tokenizer.cli:main"
 
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [dependency-groups]
 dev = [
     "black>=25.9.0",
     "pytest>=8.4.2",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
