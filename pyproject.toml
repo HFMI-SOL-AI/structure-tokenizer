@@ -4,8 +4,8 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "crystal-structure-tokenizer"
-version = "0.1.0"
+name = "structure-tokenizer"
+version = "0.2.0"
 description = "A symmetry-aware, near-lossless tokenizer for periodic crystal structures (SG/Wyckoff/coords)."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [project.scripts]
-cst = "crystal_structure_tokenizer.cli:main"
+cst = "structure_tokenizer.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
