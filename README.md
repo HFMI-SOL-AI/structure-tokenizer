@@ -8,7 +8,7 @@ It encodes a structure into a deterministic sequence of tokens and decodes it ba
 ## Features
 - Deterministic canonicalization (`spglib`) with fixed tolerances
 - Invariances: translation, rotation, permutation, conventional-cell choice
-- Token grammar: `[SG] [COMP] [lattice] [Wyckoff, El, frac coords]*`
+- Token grammar: `[lattice] [El, fractional coords]*`
 - Near-lossless via configurable binning (default frac bins: 1024)
 - CLI: `stcli encode <input.cif>`, `cst decode <tokens.json>`
 

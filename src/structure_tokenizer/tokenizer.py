@@ -1,4 +1,3 @@
-from collections import Counter
 from typing import List, Dict, Any
 from pymatgen.core.lattice import Lattice
 from pymatgen.core import Structure
@@ -10,21 +9,11 @@ from .canon import canonicalize
 
 
 def encode(struct, cfg: TokenizerConfig = DEFAULT_CONFIG) -> List[str]:
-    std, spg, wy, species, fracs = canonicalize(
-        struct, cfg.symprec, cfg.angle_tolerance
-    )
-    composition = Counter(species)
-    assert sum(composition.values()) == len(std)
-    comp_items = sorted(composition.items())
+    std, species, fracs = canonicalize(struct, cfg.symprec, cfg.angle_tolerance)
     lat = std.lattice
     a, b, c = lat.a, lat.b, lat.c
     alpha, beta, gamma = lat.angles
-    tokens: List[str] = ["[BOS]", "[VER:2]", f"[SG:{spg}]"]
-    tokens.append("[COMP]")
-    for el, count in comp_items:
-        tokens.append(f"[El:{el}]")
-        tokens.append(f"[Count:{count}]")
-    tokens.append("[ENDCOMP]")
+    tokens: List[str] = ["[BOS]", "[VER:3]"]
     tokens += [f"[a:{to_bin(a, cfg.bins.a_lo, cfg.bins.a_hi, cfg.bins.L_bins)}]"]
     tokens += [f"[b/a:{to_bin(b / a, cfg.bins.r_lo, cfg.bins.r_hi, cfg.bins.L_bins)}]"]
     tokens += [f"[c/a:{to_bin(c / a, cfg.bins.r_lo, cfg.bins.r_hi, cfg.bins.L_bins)}]"]
@@ -37,10 +26,8 @@ def encode(struct, cfg: TokenizerConfig = DEFAULT_CONFIG) -> List[str]:
     tokens += [
         f"[gamma:{to_bin(gamma, cfg.bins.ang_lo, cfg.bins.ang_hi, cfg.bins.A_bins)}]"
     ]
-    tokens += [f"[Z:{len(std)}]"]
-    for (fx, fy, fz), el, w in zip(fracs, species, wy):
+    for (fx, fy, fz), el in zip(fracs, species):
         tokens += [
-            f"[WY:{w}]",
             f"[El:{el}]",
             f"[fx:{to_bin(float(fx), 0.0, 1.0, cfg.bins.F_bins)}]",
             f"[fy:{to_bin(float(fy), 0.0, 1.0, cfg.bins.F_bins)}]",
@@ -53,7 +40,7 @@ def encode(struct, cfg: TokenizerConfig = DEFAULT_CONFIG) -> List[str]:
 def encode_to_dict(struct, cfg: TokenizerConfig = DEFAULT_CONFIG) -> Dict[str, Any]:
     toks = encode(struct, cfg)
     return {
-        "version": 2,
+        "version": 3,
         "tokens": toks,
         "config": {
             "symprec": cfg.symprec,
@@ -83,24 +70,6 @@ def decode(tokens: List[str], cfg: TokenizerConfig = DEFAULT_CONFIG):
     assert next(it) == "[BOS]"
     ver = next(it)
     assert ver.startswith("[VER:")
-    sg_tok = next(it)
-    assert sg_tok.startswith("[SG:")
-    spg = int(sg_tok[4:-1])
-
-    comp_tok = next(it)
-    assert comp_tok == "[COMP]"
-    comp_counts: Dict[str, int] = {}
-    for tok in it:
-        if tok == "[ENDCOMP]":
-            break
-        assert tok.startswith("[El:")
-        el = tok[4:-1]
-        cnt_tok = next(it)
-        assert cnt_tok.startswith("[Count:")
-        cnt = int(cnt_tok[7:-1])
-        comp_counts[el] = cnt
-    else:
-        raise AssertionError("Composition block missing [ENDCOMP]")
 
     a_k = _parse_bin(next(it), "a")
     ba_k = _parse_bin(next(it), "b/a")
@@ -117,28 +86,20 @@ def decode(tokens: List[str], cfg: TokenizerConfig = DEFAULT_CONFIG):
     beta = from_bin(be_k, cfg.bins.ang_lo, cfg.bins.ang_hi, cfg.bins.A_bins)
     gamma = from_bin(ga_k, cfg.bins.ang_lo, cfg.bins.ang_hi, cfg.bins.A_bins)
 
-    z_tok = next(it)
-    assert z_tok.startswith("[Z:")
-    z_val = int(z_tok[3:-1])
-    assert sum(comp_counts.values()) == z_val
-
     sites = []
     for tok in it:
         if tok == "[EOS]":
             break
-        assert tok.startswith("[WY:")
-        wy = tok[4:-1]
-        el = next(it)
-        assert el.startswith("[El:")
-        el = el[4:-1]
+        assert tok.startswith("[El:")
+        el = tok[4:-1]
         fx = from_bin(_parse_bin(next(it), "fx"), 0.0, 1.0, cfg.bins.F_bins)
         fy = from_bin(_parse_bin(next(it), "fy"), 0.0, 1.0, cfg.bins.F_bins)
         fz = from_bin(_parse_bin(next(it), "fz"), 0.0, 1.0, cfg.bins.F_bins)
-        sites.append((el, wy, (fx, fy, fz)))
+        sites.append((el, (fx, fy, fz)))
 
     lat = Lattice.from_parameters(a, b, c, alpha, beta, gamma)
     elements = [s[0] for s in sites]
-    fracs = [s[2] for s in sites]
+    fracs = [s[1] for s in sites]
     au = Structure(
         lattice=lat,
         species=elements,

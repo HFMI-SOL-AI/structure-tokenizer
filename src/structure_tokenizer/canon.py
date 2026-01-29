@@ -10,9 +10,8 @@ def canonicalize(
     sga = SpacegroupAnalyzer(struct, symprec=symprec, angle_tolerance=angle_tolerance)
     std = sga.get_conventional_standard_structure()
 
-    # Re-run symmetry analysis on the conventional cell to align Wyckoff data with its sites.
+    # Re-run symmetry analysis on the conventional cell to align site ordering with symmetry data.
     std_sga = SpacegroupAnalyzer(std, symprec=symprec, angle_tolerance=angle_tolerance)
-    spg = std_sga.get_space_group_number()
     ds = std_sga.get_symmetry_dataset()
 
     wy = list(ds.wyckoffs)
@@ -22,8 +21,7 @@ def canonicalize(
     order = sorted(range(len(std)), key=lambda i: (wy[i], species[i], *fracs[i]))
     fracs = fracs[order]
     species = [species[i] for i in order]
-    wy = [wy[i] for i in order]
-    return std, spg, wy, species, fracs
+    return std, species, fracs
 
 
 if __name__ == "__main__":
@@ -36,5 +34,5 @@ if __name__ == "__main__":
         [[0, 0, 0], [0.25, 0.25, 0.25]],
     )
 
-    std, spg, wy, species, fracs = canonicalize(struct)
-    print("Spacegroup:", spg)
+    std, species, fracs = canonicalize(struct)
+    print("Sites:", len(species))

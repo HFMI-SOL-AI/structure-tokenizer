@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "structure-tokenizer"
-version = "0.2.0"
-description = "A symmetry-aware, near-lossless tokenizer for periodic crystal structures (SG/Wyckoff/coords)."
+version = "0.3.0"
+description = "A symmetry-aware, near-lossless tokenizer for periodic crystal structures (lattice/coords)."
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
